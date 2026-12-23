@@ -201,6 +201,7 @@
     ]
   },
   "changes": {
+    "itemLabel": "Item {n} of {total}",
     "eyebrow": "What changes",
     "title": "The value that already exists, finally visible.",
     "before": "Before",

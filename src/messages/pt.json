@@ -201,6 +201,7 @@
     ]
   },
   "changes": {
+    "itemLabel": "Item {n} de {total}",
     "eyebrow": "O que muda",
     "title": "O valor que já existe, finalmente visível.",
     "before": "Antes",

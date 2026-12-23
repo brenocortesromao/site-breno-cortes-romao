@@ -166,6 +166,7 @@ export default async function Home() {
                 title: t("changes.title"),
                 before: t("changes.before"),
                 after: t("changes.after"),
+                itemLabel: t.raw("changes.itemLabel") as string,
                 rows: t.raw("changes.rows") as ChangesCopy["rows"],
               }}
             />
