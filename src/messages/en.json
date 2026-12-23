@@ -273,14 +273,11 @@
     ]
   },
   "bearLines": {
-    "eyebrow": "Nº 03 · Nature",
     "title": "Strength isn't improvised.",
     "titleMuted": "It's built, every day.",
-    "text": "What looks like instinct is structure. In nature and in brands, what impresses from afar was made of many lines, one by one.",
-    "pill": "instinct",
-    "canvasLabel": "Bear profile drawn with lines and green bars that reveal the color photo",
+    "text": "A strong brand isn't born ready. It's made of many small decisions, all pointing the same way.",
+    "canvasLabel": "Bear profile drawn with lines and bars that reveal the color photo",
     "species": "Ursus arctos",
-    "number": "Nº 03 · 2026",
     "lines": "Lines 190"
   },
   "technology": {
@@ -439,7 +436,13 @@
     "buttonLabel": "Talk about a project (opens WhatsApp)",
     "note": "BILLED SEPARATELY FROM THE MONTHLY FEE. PARTNERS GET SPECIAL TERMS."
   },
+  "flowerDots": {
+    "title": "Nothing in nature is <em>decoration.</em>",
+    "text": "Every pixel, every line of code and every brand decision starts from the business, the intent and the people who will see it.",
+    "canvasLabel": "Tilted flower drawn with colored dots and sparkles, swaying slowly"
+  },
   "faq": {
+    "folderLabel": "questions",
     "eyebrow": "Frequently asked questions",
     "title": "Frequently asked questions.",
     "items": [

@@ -8,8 +8,10 @@ const LUM_SRC = "/natureza/urso-perfil-lum.png";
 const PHOTO_SRC = "/natureza/urso-perfil-800.webp";
 const PHOTO_FALLBACK = "/natureza/urso-perfil-800.jpg";
 
-const GREEN = "#A6D93B";
-const GREEN_TINT = "rgba(166,217,59,0.16)";
+/** Borda e ticks das barras com foto; barras finas sólidas. */
+const BAR_LINE = "rgba(255,255,255,0.7)";
+const TICK = "#ffffff";
+const BAR_SOLID = "rgba(255,255,255,0.8)";
 
 /** Linhas × pontos por linha, por nível de qualidade. */
 const GRID = {
@@ -25,7 +27,7 @@ const ENTER_S = 2.6;
 const BARS_FROM = 0.4;
 
 /**
- * Barras verdes (posições relativas ao quadro: x, largura, y0, y1). As três
+ * Barras (posições relativas ao quadro: x, largura, y0, y1). As três
  * primeiras mostram a foto colorida recortada; as duas últimas são finas e
  * sólidas. `vel` e `phase`: oscilação horizontal lenta.
  */
@@ -106,7 +108,7 @@ function sample(lum: Lum, u: number, v: number) {
 /**
  * Perfil do urso em linhas (canvas 2D, sem WebGL). Cada linha horizontal sobe
  * conforme a luminância da foto e ondula de leve; o cursor afasta as linhas;
- * cinco barras verdes oscilam devagar e mostram a foto colorida.
+ * cinco barras oscilam devagar e mostram a foto em cor natural.
  * Desempenho: a luminância de cada ponto é calculada só no redimensionamento;
  * por quadro, os trechos são agrupados por opacidade (arredondada a 0,1) num
  * único traço por grupo. O laço só roda com a seção na tela e a aba visível;
@@ -237,7 +239,7 @@ export default function BearLinesCanvas({ label }: { label: string }) {
         const y0 = b.y0 * H;
         const h = b.y1 * H - y0;
         if (!b.photo) {
-          ctx.fillStyle = GREEN;
+          ctx.fillStyle = BAR_SOLID;
           ctx.fillRect(x, y0, w, h);
           return;
         }
@@ -246,14 +248,12 @@ export default function BearLinesCanvas({ label }: { label: string }) {
         ctx.rect(x, y0, w, h);
         ctx.clip();
         ctx.drawImage(assets!.photo, cover.x, cover.y, cover.w, cover.h);
-        ctx.fillStyle = GREEN_TINT;
-        ctx.fillRect(x, y0, w, h);
         ctx.restore();
-        ctx.strokeStyle = GREEN;
+        ctx.strokeStyle = BAR_LINE;
         ctx.lineWidth = 1;
         ctx.strokeRect(Math.round(x) + 0.5, Math.round(y0) + 0.5, Math.round(w) - 1, Math.round(h) - 1);
         // "ticks" à direita, piscando a cada ~180 ms
-        ctx.fillStyle = GREEN;
+        ctx.fillStyle = TICK;
         const step = 6;
         for (let n = 0; n * step < h - 2; n++) {
           if (hash(bi, n, frame) < 0.45) continue;

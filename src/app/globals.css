@@ -414,7 +414,7 @@ html.custom-cursor * {
 }
 
 /* Perguntas frequentes: grão sutil (~4%) no fundo; a camada troca de posição
-   a cada ~120 ms só com a seção na tela (data-faq-live, ligado pelo FaqAscii).
+   a cada ~120 ms só com a seção na tela (data-faq-live, ligado pelo FaqFolder).
    Reduced motion: grão parado. */
 .faq-grain::before {
   content: "";
@@ -444,6 +444,257 @@ html.custom-cursor * {
 @media (prefers-reduced-motion: reduce) {
   .faq-grain::before {
     animation: none;
+  }
+}
+
+/* Perguntas frequentes: pasta de vidro prateado com arquivos (FaqFolder).
+   Celular e tablet: palco menor, centralizado acima da lista.
+   Reduced motion: sem flutuação, sem raios girando e sem transições. */
+.ff-stage {
+  position: relative;
+  margin-top: 60px;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 520px;
+}
+.ff-glow {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 62%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 170, 0.95) 0%, rgba(255, 160, 70, 0.45) 16%, rgba(255, 120, 40, 0.12) 40%, rgba(255, 140, 60, 0) 62%);
+  filter: blur(6px);
+  opacity: 0.75;
+  transition: opacity 0.6s, scale 0.6s;
+  pointer-events: none;
+}
+.ff-rays {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 100%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 200, 130, 0.28) 0deg 1.2deg, transparent 1.2deg 7deg);
+  -webkit-mask: radial-gradient(circle, #000 8%, transparent 55%);
+  mask: radial-gradient(circle, #000 8%, transparent 55%);
+  animation: ffSpin 60s linear infinite;
+  opacity: 0.7;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+@keyframes ffSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+.ff-stage[data-lit] .ff-glow {
+  opacity: 1;
+  scale: 1.12;
+}
+.ff-stage[data-lit] .ff-rays {
+  opacity: 1;
+}
+.ff-folder {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 52%;
+  aspect-ratio: 1.18;
+  translate: -50% -50%;
+}
+.ff-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #5d6066, #2a2c30);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+}
+.ff-back::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -9%;
+  width: 40%;
+  height: 14%;
+  border-radius: 10px 10px 0 0;
+  background: #5d6066;
+}
+.ff-paper {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 6%;
+  height: 40%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f4f1ea, #cfcac0);
+}
+.ff-paper.ff-paper2 {
+  left: 13%;
+  right: 4%;
+  top: 2%;
+  rotate: 4deg;
+  background: linear-gradient(180deg, #e9e6df, #bdb8ae);
+}
+.ff-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 80%;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(210, 214, 220, 0.3), rgba(110, 114, 122, 0.28) 35%, rgba(30, 31, 35, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -20px 40px rgba(0, 0, 0, 0.25);
+}
+.ff-front::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: -2px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #fff2d8, transparent);
+  filter: blur(1px);
+  opacity: 0.9;
+}
+.ff-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -34px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 15px;
+  color: #d9dade;
+}
+.ff-file {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s, filter 0.5s;
+  transform: translate(var(--x), var(--y));
+  opacity: 0.72;
+  filter: saturate(0.6);
+}
+.ff-file i {
+  display: block;
+  width: 30px;
+  height: 38px;
+  position: relative;
+  animation: ffBob 5s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+.ff-file i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #f2f2f4, #c9cacf);
+  clip-path: polygon(0 0, 70% 0, 100% 24%, 100% 100%, 0 100%);
+  border-radius: 2px;
+}
+.ff-file i::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 30%;
+  height: 24%;
+  background: #9a9ba1;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.ff-file i b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  z-index: 1;
+  text-align: center;
+  font: 600 7px var(--font-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  color: #55565c;
+}
+.ff-file span {
+  font: 10px/1.25 var(--font-geist-mono), ui-monospace, monospace;
+  color: #b9bac0;
+  text-align: center;
+  word-break: break-word;
+}
+@keyframes ffBob {
+  50% {
+    translate: 0 -6px;
+  }
+}
+.ff-file[data-dim] {
+  opacity: 0.4;
+}
+.ff-file[data-peek],
+.ff-stage:not([data-lit]) .ff-file:hover {
+  opacity: 1;
+}
+.ff-file[data-on] {
+  opacity: 1;
+  filter: none;
+  transform: translate(var(--ax), var(--ay)) scale(1.35);
+  z-index: 3;
+}
+.ff-file[data-on] i::before {
+  background: linear-gradient(180deg, #ffffff, #e8e2d6);
+  box-shadow: 0 0 0 1px #fff;
+}
+.ff-file[data-on] i {
+  filter: drop-shadow(0 0 14px rgba(255, 214, 160, 0.85));
+}
+.ff-file[data-on] i b {
+  color: #3a3b40;
+}
+.ff-file[data-on] span {
+  color: #fff;
+}
+@media (max-width: 1023.98px) {
+  .ff-stage {
+    max-width: 360px;
+    aspect-ratio: 1 / 1.12;
+    margin-top: 24px;
+    margin-inline: auto;
+  }
+  .ff-file {
+    width: 78px;
+    gap: 4px;
+  }
+  .ff-file i {
+    width: 22px;
+    height: 28px;
+  }
+  .ff-file i b {
+    bottom: 3px;
+    font-size: 5.5px;
+  }
+  .ff-file span {
+    font-size: 8.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-rays,
+  .ff-file i {
+    animation: none;
+  }
+  .ff-stage,
+  .ff-stage * {
+    transition: none;
   }
 }
 

@@ -273,14 +273,11 @@
     ]
   },
   "bearLines": {
-    "eyebrow": "Nº 03 · Natureza",
     "title": "Força não se improvisa.",
     "titleMuted": "Ela se constrói, todos os dias.",
-    "text": "O que parece instinto é estrutura. Na natureza e na marca, o que impressiona de longe foi feito de muitas linhas, uma por uma.",
-    "pill": "instinto",
-    "canvasLabel": "Perfil de urso desenhado com linhas e barras verdes que mostram a foto colorida",
+    "text": "Uma marca forte não nasce pronta. Ela é feita de muitas decisões pequenas, tomadas na mesma direção.",
+    "canvasLabel": "Perfil de urso desenhado com linhas e barras que mostram a foto colorida",
     "species": "Ursus arctos",
-    "number": "Nº 03 · 2026",
     "lines": "Linhas 190"
   },
   "technology": {
@@ -439,7 +436,13 @@
     "buttonLabel": "Falar sobre um projeto (abre o WhatsApp)",
     "note": "COBRADOS À PARTE DA MENSALIDADE. PARCEIROS TÊM CONDIÇÃO ESPECIAL."
   },
+  "flowerDots": {
+    "title": "Nada na natureza é <em>decoração.</em>",
+    "text": "Cada pixel, cada linha de código e cada decisão de marca partem do negócio, da intenção e de quem vai ver.",
+    "canvasLabel": "Flor inclinada desenhada com pontos coloridos e brilhos, balançando devagar"
+  },
   "faq": {
+    "folderLabel": "perguntas",
     "eyebrow": "Perguntas frequentes",
     "title": "Perguntas frequentes.",
     "items": [

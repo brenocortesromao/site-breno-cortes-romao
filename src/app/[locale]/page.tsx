@@ -24,6 +24,7 @@ import OneOffProjects from "@/components/sections/OneOffProjects";
 import Ai, { type AiCopy } from "@/components/sections/Ai";
 import Contact from "@/components/sections/Contact";
 import Faq from "@/components/sections/Faq";
+import FlowerDots from "@/components/sections/FlowerDots";
 import { loadSignature } from "@/content/signature";
 import { loadDistanceCharts } from "@/content/charts";
 
@@ -225,6 +226,11 @@ export default async function Home() {
 
         <Suspense>
           <OneOffProjects />
+        </Suspense>
+
+        {/* Flor em pontos (escura), logo antes das Perguntas frequentes */}
+        <Suspense>
+          <FlowerDots />
         </Suspense>
 
         <Suspense>
