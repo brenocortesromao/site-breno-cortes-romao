@@ -492,7 +492,7 @@ html.custom-cursor * {
   object-fit: cover;
 }
 .mo-top .mo-img img {
-  object-position: 50% 62%;
+  object-position: 50% 50%;
   filter: saturate(1.1) brightness(0.9);
 }
 .mo-bot .mo-img img {

@@ -42,8 +42,8 @@ const { d: INF_PATH, length: INF_LEN } = (() => {
 const SEG = INF_LEN * 0.2;
 const DASH = `${SEG} ${INF_LEN / 2 - SEG} ${SEG} ${INF_LEN / 2 - SEG}`;
 
-const FOREST = "/natureza/floresta";
-const MOUNTAIN = "/natureza/montanha";
+const FOREST = "/natureza/floresta-faixa-1718";
+const MOUNTAIN = "/natureza/montanha-faixa-2576";
 
 /**
  * Abertura de "Como funciona", acima das etapas: imagem dividida em duas
@@ -160,16 +160,16 @@ export default function MethodOpening({ copy }: { copy: MethodOpeningCopy }) {
       <div aria-hidden="true" className="mo-half mo-top">
         <div className="mo-img">
           <picture>
-            <source type="image/webp" srcSet={`${FOREST}-800.webp 800w, ${FOREST}-1600.webp 1600w`} sizes="100vw" />
-            <img src={`${FOREST}-1600.jpg`} srcSet={`${FOREST}-800.jpg 800w, ${FOREST}-1600.jpg 1600w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
+            <source type="image/webp" srcSet={`${FOREST}.webp 1718w`} sizes="100vw" />
+            <img src={`${FOREST}.jpg`} srcSet={`${FOREST}.jpg 1718w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
           </picture>
         </div>
       </div>
       <div aria-hidden="true" className="mo-half mo-bot">
         <div className="mo-img">
           <picture>
-            <source type="image/webp" srcSet={`${MOUNTAIN}-1200.webp 1200w, ${MOUNTAIN}-2400.webp 2400w`} sizes="100vw" />
-            <img src={`${MOUNTAIN}-2400.jpg`} srcSet={`${MOUNTAIN}-1200.jpg 1200w, ${MOUNTAIN}-2400.jpg 2400w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
+            <source type="image/webp" srcSet={`${MOUNTAIN}.webp 2576w`} sizes="100vw" />
+            <img src={`${MOUNTAIN}.jpg`} srcSet={`${MOUNTAIN}.jpg 2576w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
           </picture>
         </div>
       </div>
