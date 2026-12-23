@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import BlurRevealTitle from "@/components/BlurRevealTitle";
 import GraphicLayer from "@/components/graphics/GraphicLayer";
@@ -10,34 +9,38 @@ import LiquidDrop from "@/components/graphics/LiquidDrop";
 import ResilientBoundary from "@/components/ResilientBoundary";
 import { presetFor, useSceneTier, useWebglSlot } from "@/lib/quality";
 import { webglSupport } from "@/lib/webgl";
-import { isMobileUI } from "@/lib/mobile";
-import { playOnce } from "@/lib/reveal";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP);
 
 export type ProcessCopy = {
   eyebrow: string;
   title: string;
-  /** phase: rótulo de fase em mono (nunca prazo); title: "\n" = quebra de linha controlada; text: história. */
-  steps: { phase: string; title: string; text: string }[];
+  /** title: nome da etapa; text: frase curta. */
+  steps: { title: string; text: string }[];
   note: string;
 };
 
+/** Etapa final da gota: o anel (ver LiquidDrop). */
+const RING_STAGE = 5;
+/** Duração do traço da linha (s). */
+const LINE_S = 1.8;
+
 /**
- * "Como funciona": seção PRETA com grade técnica (linhas finas claras, baixa opacidade). Linha do tempo vertical
- * desenhada pelo scroll (scaleY) e etapas que acendem quando a linha chega
- * nelas. Na coluna esquerda (sticky), uma gota de metal líquido (LiquidDrop)
- * muda de forma a cada etapa: fusão → ondulação → calma → fluxo → anel.
- * Cada etapa (6): número + FASE (mono), título e história; a história acende
- * junto do ponto da linha. Depois do ponto 06 (parceria),
- * a linha segue em pontilhado para baixo, sem ponto final e sumindo
- * (continuidade); a gota termina como um anel girando.
+ * "Como funciona": seção PRETA com grade técnica (linhas finas claras, baixa
+ * opacidade), com cerca de uma tela de altura. Título compacto, nota curta e,
+ * à direita do título, a gota de metal líquido (LiquidDrop).
+ * As 5 etapas ficam numa linha (grade de 5 colunas no desktop), ligadas por
+ * uma linha fina que se desenha da esquerda para a direita quando a seção
+ * entra na tela (IntersectionObserver, uma vez); cada etapa acende quando a
+ * linha chega nela e a gota acompanha (uma forma por etapa, termina no anel).
+ * Celular e tablet: etapas empilhadas, compactas, com a linha vertical fina à
+ * esquerda.
  * Sem JS / reduced motion: linha e etapas completas, e a gota mostra o anel estático.
  */
 export default function Process({ copy }: { copy: ProcessCopy }) {
   const root = useRef<HTMLElement>(null);
   const list = useRef<HTMLOListElement>(null);
-  /** Etapa atual (0–5) lida pela gota a cada quadro. */
+  /** Etapa atual (0 a 5) lida pela gota a cada quadro. */
   const stage = useRef(0);
   const [drop, setDrop] = useState<{ light: boolean; reduce: boolean; webgl: boolean } | null>(null);
   /** A gota só existe com a seção perto da tela e com vaga no orçamento de contextos. */
@@ -56,59 +59,40 @@ export default function Process({ copy }: { copy: ProcessCopy }) {
     });
   }, []);
 
-  // altura abaixo do ponto 06, para a linha sólida terminar nele
-  useEffect(() => {
-    const ol = list.current;
-    const last = ol?.lastElementChild as HTMLElement | null;
-    if (!ol || !last) return;
-    const ro = new ResizeObserver(() => {
-      const dot = last.querySelector<HTMLElement>("[data-step-dot]");
-      const dotCenter = dot ? dot.offsetTop + dot.offsetHeight / 2 : 18;
-      ol.style.setProperty("--tail", `${ol.offsetHeight - (last.offsetTop + dotCenter)}px`);
-    });
-    ro.observe(ol);
-    return () => ro.disconnect();
-  }, []);
-
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // a linha sólida termina no ponto 06: completa quando ele acende
-        const lastDot = list.current?.lastElementChild?.querySelector("[data-step-dot]");
-        // celular (modo curado): sem scrub; a mesma coreografia toca uma vez ao aparecer
-        const mobile = isMobileUI();
-        const stops: (() => void)[] = [];
-        const line = gsap.fromTo(
-          "[data-process-line]",
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            scrollTrigger: mobile
-              ? undefined
-              : { trigger: list.current, start: "top 60%", endTrigger: lastDot, end: "center 50%", scrub: 0.6 },
+        const ol = list.current!;
+        const steps = gsap.utils.toArray<HTMLElement>("[data-step]", ol);
+        const n = steps.length;
+        const tl = gsap
+          .timeline({ paused: true, onComplete: () => void (stage.current = RING_STAGE) })
+          .fromTo("[data-process-line='x']", { scaleX: 0 }, { scaleX: 1, duration: LINE_S, ease: "power1.inOut" }, 0)
+          .fromTo("[data-process-line='y']", { scaleY: 0 }, { scaleY: 1, duration: LINE_S, ease: "power1.inOut" }, 0);
+        steps.forEach((step, i) => {
+          const at = (i / Math.max(n - 1, 1)) * LINE_S * 0.92;
+          tl.call(() => void (stage.current = i), [], at).fromTo(
+            step.querySelectorAll("[data-step-dot], [data-step-body]"),
+            { opacity: 0.2, y: 8 },
+            { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" },
+            at,
+          );
+        });
+        tl.progress(0);
+        const io = new IntersectionObserver(
+          ([e]) => {
+            if (!e.isIntersecting) return;
+            io.disconnect();
+            tl.play();
           },
+          { threshold: 0.35 },
         );
-        if (mobile) stops.push(playOnce(line, list.current!, { start: "top 75%", duration: 2.4, ease: "power1.inOut" }));
-        // etapa atual para a gota: a etapa cujo topo passou do meio da tela
-        gsap.utils.toArray<HTMLElement>("[data-step]").forEach((step, i) => {
-          ScrollTrigger.create({
-            trigger: step,
-            start: "top 55%",
-            end: "bottom 55%",
-            onEnter: () => (stage.current = i),
-            onEnterBack: () => (stage.current = i),
-          });
-        });
-        gsap.utils.toArray<HTMLElement>("[data-step]").forEach((step) => {
-          const tl = gsap
-            .timeline({ scrollTrigger: mobile ? undefined : { trigger: step, start: "top 62%", end: "top 48%", scrub: 0.5 } })
-            .fromTo(step.querySelector("[data-step-dot]"), { scale: 0.4, backgroundColor: "transparent" }, { scale: 1, backgroundColor: "var(--fg)", ease: "none" }, 0)
-            .fromTo(step.querySelector("[data-step-body]"), { opacity: 0.25, x: 10 }, { opacity: 1, x: 0, ease: "none" }, 0);
-          if (mobile) stops.push(playOnce(tl, step, { start: "top 80%", duration: 0.7 }));
-        });
-        return () => stops.forEach((stop) => stop());
+        io.observe(ol);
+        return () => {
+          io.disconnect();
+          tl.kill();
+        };
       });
     },
     { scope: root },
@@ -120,92 +104,70 @@ export default function Process({ copy }: { copy: ProcessCopy }) {
       id="como-funciona"
       data-theme="dark"
       aria-labelledby="como-funciona-title"
-      // overflow-clip (e não hidden): recorta igual, mas não cria contêiner de
-      // rolagem, que anularia o sticky da gota
-      className="relative z-10 min-h-svh overflow-clip"
+      className="relative z-10 overflow-clip"
     >
       <GraphicLayer variant="grid" />
-      <div className="m-sec relative mx-auto w-full max-w-[1600px] px-6 py-[clamp(6rem,16lvh,12rem)] md:px-12">
-        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
-          <div className="md:col-span-5 md:flex md:flex-col">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-silver m-center">{copy.eyebrow}</p>
-              <BlurRevealTitle
-                id="como-funciona-title"
-                className="m-center m-g16 mt-6 text-[clamp(2.3rem,4.6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.055em]"
-                text={copy.title}
-              />
-              <p className="m-center-p m-g20 mt-8 max-w-md text-sm leading-relaxed text-silver md:text-[15px]">{copy.note}</p>
-            </div>
-            {/* gota de metal líquido: fixa nesta coluna enquanto as etapas passam
-                (desktop); menor, acima da linha do tempo (mobile) */}
-            <div className="m-g40 mt-8 md:sticky md:top-32 md:mt-12">
-              {/* o espaço da gota fica reservado mesmo sem o canvas montado */}
-              <div className="mx-auto aspect-square w-40 md:mx-0 md:w-[min(100%,40svh,24rem)]">
-                {drop?.webgl && !dropFailed && (
-                  <ResilientBoundary name="gota" onGiveUp={handleDropFail}>
-                    {(onLost) =>
-                      near && (
-                        <LiquidDrop
-                          stageRef={stage}
-                          light={drop.light || tier === "low"}
-                          maxDpr={presetFor(tier).maxDpr}
-                          reduceMotion={drop.reduce}
-                          onLost={onLost}
-                          className="h-full w-full"
-                        />
-                      )
-                    }
-                  </ResilientBoundary>
-                )}
-              </div>
-            </div>
+      <div className="m-sec relative mx-auto w-full max-w-[1600px] px-6 py-[clamp(5rem,12lvh,9rem)] md:px-12">
+        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between md:gap-12">
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-silver m-center">{copy.eyebrow}</p>
+            <BlurRevealTitle
+              id="como-funciona-title"
+              className="m-center m-g16 mt-5 text-[clamp(1.6rem,2.3vw,2.5rem)] font-semibold leading-[1.05] tracking-[-0.045em]"
+              text={copy.title}
+            />
+            <p className="m-center-p m-g20 mt-5 max-w-2xl text-sm leading-relaxed text-silver md:text-[15px]">{copy.note}</p>
           </div>
-
-          <ol ref={list} className="relative pb-40 md:col-span-6 md:col-start-7">
-            {/* trilho + linha desenhada: sólidos até o ponto 06 (--tail = altura
-                da última etapa abaixo do ponto + o respiro final) */}
-            <span aria-hidden="true" className="absolute bottom-[var(--tail,10rem)] left-[11px] top-2 w-px bg-line" />
-            <span
-              data-process-line
-              aria-hidden="true"
-              className="absolute bottom-[var(--tail,10rem)] left-[11px] top-2 w-px origin-top bg-foreground"
-            />
-            {/* depois do ponto 06: pontilhado para baixo, sem ponto final, sumindo */}
-            <span
-              aria-hidden="true"
-              className="absolute bottom-0 left-[11px] h-[var(--tail,10rem)] w-px bg-[repeating-linear-gradient(to_bottom,var(--fg)_0_2px,transparent_2px_8px)] [mask-image:linear-gradient(to_bottom,#000_45%,transparent)]"
-            />
-            {copy.steps.map((step, i) => (
-              <li key={step.title} data-step className="relative grid grid-cols-[2.5rem_1fr] gap-5 pb-14 last:pb-0 md:pb-20">
-                <span
-                  data-step-dot
-                  aria-hidden="true"
-                  className="relative z-10 mt-1.5 h-6 w-6 rounded-full border border-foreground bg-foreground"
-                />
-                <div data-step-body>
-                  <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-silver">
-                    <span>{String(i + 1).padStart(2, "0")}</span>
-                    <span aria-hidden="true" className="h-px w-6 bg-line" />
-                    <span>{step.phase}</span>
-                  </p>
-                  <h3 className="mt-2 text-[clamp(1.6rem,2.6vw,2.6rem)] font-semibold leading-[1.08] tracking-[-0.045em]">
-                    {/* "\n" no título = quebra controlada: a parte seguinte sempre
-                        começa numa linha nova (a anterior pode quebrar sozinha) */}
-                    {step.title.split("\n").map((part, k, all) => (
-                      <span key={k} className={k ? "block" : undefined}>
-                        {/* espaço no fim da linha: o texto indexado não cola as partes */}
-                        {k < all.length - 1 ? `${part} ` : part}
-                      </span>
-                    ))}
-                  </h3>
-                  <p className="mt-3 max-w-md text-base leading-relaxed text-silver">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-
+          {/* gota de metal líquido; o espaço fica reservado mesmo sem o canvas montado */}
+          <div className="mx-auto aspect-square w-32 shrink-0 md:mx-0 md:w-[min(26svh,13rem)]">
+            {drop?.webgl && !dropFailed && (
+              <ResilientBoundary name="gota" onGiveUp={handleDropFail}>
+                {(onLost) =>
+                  near && (
+                    <LiquidDrop
+                      stageRef={stage}
+                      light={drop.light || tier === "low"}
+                      maxDpr={presetFor(tier).maxDpr}
+                      reduceMotion={drop.reduce}
+                      onLost={onLost}
+                      className="h-full w-full"
+                    />
+                  )
+                }
+              </ResilientBoundary>
+            )}
+          </div>
         </div>
+
+        <ol ref={list} className="relative m-g40 mt-12 grid gap-7 pl-8 lg:mt-16 lg:grid-cols-5 lg:gap-8 lg:pl-0 lg:pt-8">
+          {/* trilho + linha desenhada: horizontal no desktop, vertical à esquerda no celular */}
+          <span aria-hidden="true" className="absolute left-0 right-0 top-0 hidden h-px bg-line lg:block" />
+          <span
+            data-process-line="x"
+            aria-hidden="true"
+            className="absolute left-0 right-0 top-0 hidden h-px origin-left bg-foreground lg:block"
+          />
+          <span aria-hidden="true" className="absolute bottom-1 left-[3px] top-1 w-px bg-line lg:hidden" />
+          <span
+            data-process-line="y"
+            aria-hidden="true"
+            className="absolute bottom-1 left-[3px] top-1 w-px origin-top bg-foreground lg:hidden"
+          />
+          {copy.steps.map((step, i) => (
+            <li key={step.title} data-step className="relative min-w-0">
+              <span
+                data-step-dot
+                aria-hidden="true"
+                className="absolute -left-8 top-1 h-[7px] w-[7px] rounded-full bg-foreground lg:-top-[35px] lg:left-0"
+              />
+              <div data-step-body>
+                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-silver">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-2 text-[clamp(1.15rem,1.5vw,1.45rem)] font-semibold leading-[1.15] tracking-[-0.03em]">{step.title}</h3>
+                <p className="mt-2 max-w-sm text-sm leading-relaxed text-silver md:text-[15px]">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

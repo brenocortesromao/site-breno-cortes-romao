@@ -235,37 +235,27 @@
   "process": {
     "eyebrow": "How it works",
     "title": "A method of my own. Made for those who have no time to waste.",
-    "note": "I developed my own method to take the brand from what it is today to what it needs to look like, with no waste. You don't need to prepare anything: I lead every step, and the proposal makes clear what I produce, what I direct and what stays with your team.",
+    "note": "You don't need to prepare anything. The proposal makes clear what I produce, what I direct and what stays with your team.",
     "steps": [
       {
-        "phase": "LISTENING",
         "title": "Conversation",
-        "text": "You tell me where the company is and where it wants to go. I listen to what is said and, above all, to what isn't. In the first conversation we already know whether it makes sense to move forward together, and I'll tell you honestly if it doesn't."
+        "text": "I learn where the company is and we see if it makes sense to work together."
       },
       {
-        "phase": "DISCOVERY",
         "title": "Diagnosis",
-        "text": "I dive into your business as if it were mine. I talk to the people who sell, look at what competitors are doing and go through everything the brand has ever said. Almost always the same thing shows up: a company that is better than the story it tells."
+        "text": "I analyze the business, the competition and everything the brand already communicates."
       },
       {
-        "phase": "DECISION",
         "title": "Plan",
-        "text": "With the diagnosis on the table, we decide together what comes first. No endless lists: a few well-chosen priorities, with a beginning, a middle and an end. You know exactly what is going to happen and why."
+        "text": "We set priorities, deliverables and the monthly commitment."
       },
       {
-        "phase": "BUILDING",
         "title": "Ongoing direction",
-        "text": "This is where the brand really starts to change. I take part in decisions, produce what is essential and direct whoever produces the rest. Every piece that goes out meets the same standard, and little by little everything starts speaking the same language."
+        "text": "I take part in decisions, produce and direct the agreed pieces."
       },
       {
-        "phase": "CYCLE",
-        "title": "Evolution",
-        "text": "A brand is never finished, it matures along with the company. Every cycle, we look together at what moved forward, what worked and what comes next. You stop being the bottleneck for creative decisions and gain someone who knows your business better and better."
-      },
-      {
-        "phase": "PARTNERSHIP",
-        "title": "The longer we work together,\nthe stronger your brand.",
-        "text": "It's not a project that ends at delivery. It's a partnership that grows with the company: new products, new markets, new phases. The longer we work together, the faster and sharper the work gets, because I already know your business from the inside."
+        "title": "Review",
+        "text": "Every month we look at what moved forward and what changes."
       }
     ]
   },

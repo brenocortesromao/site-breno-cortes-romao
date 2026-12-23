@@ -4,67 +4,52 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { playOnce, revealOnce } from "@/lib/reveal";
+import { revealOnce } from "@/lib/reveal";
 import type { DistanceCharts } from "@/content/charts";
 import { DecodeLetters, decode, hideLetters, shine, showLetters } from "@/components/decode";
 import FlowField, { type FlowStage } from "@/components/graphics/FlowField";
-import { isMobileUI } from "@/lib/mobile";
 
-/**
- * Fundo em fluxo (FlowField), uma etapa por bloco: 1) correntes bem separadas
- * (a distância); 2) mais agitado (fechando a distância); 3) as correntes voltam
- * a se aproximar (o gráfico 3 termina com tudo alinhado na "mesma direção").
- */
-const FLOW_STAGES: FlowStage[] = [
-  { separation: 1, turbulence: 1 },
-  { separation: 0.9, turbulence: 1.9 },
-  { separation: 0.12, turbulence: 0.8 },
-];
+/** Fundo em fluxo (FlowField): correntes bem separadas (a distância). */
+const FLOW_STAGES: FlowStage[] = [{ separation: 1, turbulence: 1 }];
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export type DistanceCopy = {
   eyebrow: string;
   /**
-   * Texto de cada bloco (A, B, C), conforme o CONTEUDO-SITE.md, e a
-   * palavra-chave que recebe o reflexo prata no fim da decodificação
-   * (localizada dentro do texto, então o texto segue limpo e traduzível).
+   * As três frases, conforme o CONTEUDO-SITE.md: a primeira é o título (com a
+   * palavra-chave que recebe o reflexo prata no fim da decodificação); as
+   * outras duas ficam abaixo, em tamanho de parágrafo.
    */
   charts: { text: string; highlight?: string }[];
 };
-
-const STEPS = ["a", "b", "c"] as const;
 
 /** Prepara um path para ser "desenhado": dash = comprimento total, escondido. */
 function prepDraw(path: Element | null) {
   if (!(path instanceof SVGPathElement)) return 0;
   const len = path.getTotalLength();
-  gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+  gsap.set(path, { strokeDasharray: len, strokeDashoffset: len, opacity: 1 });
   return len;
 }
 
 /**
- * "A distância": TRÊS BLOCOS separados, um abaixo do outro, sem pin. Cada
- * bloco tem o texto à esquerda e o gráfico do dono à direita (public/graficos/,
- * inline com ids ga-/gb-/gc-; ver src/content/charts.ts):
- *  A. curvas + área "A DISTÂNCIA";
- *  B. marco "DIREÇÃO DE MARCA", fantasma "SEM DIREÇÃO" e a marca subindo até o
- *     negócio enquanto a área some (começa no estado final de A);
- *  C. consistência: pontos se alinham no eixo comum.
- * Cada gráfico é animado por SCRUB curto: começa quando o bloco entra pela base
- * da tela e termina quando o gráfico chega ao centro (cerca de meia tela).
- * As três frases usam o MESMO efeito, por gatilho (não scrub): DECODIFICAÇÃO
- * letra por letra (components/decode.tsx), ~1,6 s por frase, e no fim um reflexo prata
- * na palavra-chave (`highlight`: "distância", "fechá-la", "confiar").
- * Sem layout shift: cada letra real fica no lugar como reserva (invisível até
- * travar) e o caractere aleatório é uma camada absoluta por cima, então as
- * quebras de linha são as da frase final.
- * O texto fica inteiro no HTML (letras em <span>, camadas aleatórias vazias no
- * servidor; aria-label com a frase completa). Sem JS ou com
- * prefers-reduced-motion: frase final estática, gráficos no estado final.
+ * "A distância", com cerca de uma tela de altura e sem pin: texto à esquerda
+ * e UM gráfico à direita, que junta os gráficos A e B do dono
+ * (public/graficos/, inline com ids ga- e gb-; ver src/content/charts.ts).
+ * Os dois SVGs têm o mesmo viewBox e ficam sobrepostos (B por cima). Animação
+ * única de ~2,5 s quando o gráfico entra na tela (IntersectionObserver, uma
+ * vez, sem scrub): eixos; as curvas "Negócio" e "Marca" (A) se desenham; a
+ * área "a distância" acende; o marco "Direção de marca" aparece e a curva da
+ * marca acelera até alcançar a do negócio (B), enquanto a área se apaga.
+ * Estado final (também sem JS e com prefers-reduced-motion): só o gráfico B,
+ * sem a área.
+ * Título: decodificação letra por letra (components/decode.tsx) e reflexo
+ * prata na palavra-chave. O texto fica inteiro no HTML (aria-label com a frase
+ * completa).
  */
 export default function Distance({ copy, charts }: { copy: DistanceCopy; charts: DistanceCharts }) {
   const root = useRef<HTMLElement>(null);
+  const [title, ...rest] = copy.charts;
 
   useGSAP(
     () => {
@@ -72,62 +57,66 @@ export default function Distance({ copy, charts }: { copy: DistanceCopy; charts:
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const section = root.current!;
         const q = (id: string) => section.querySelector(`#${id}`);
-        const fig = (s: string) => section.querySelector(`[data-chart="${s}"]`);
-        const ease = "none";
-        // celular (modo curado): sem scrub; cada gráfico toca a mesma animação uma vez ao aparecer
-        const mobile = isMobileUI();
-        const once: [gsap.core.Timeline, string][] = [];
-        const scrubbed = (s: string) => {
-          const tl = gsap.timeline({
-            defaults: { ease },
-            scrollTrigger: mobile
-              ? undefined
-              : { trigger: fig(s), start: "top bottom", end: "center center", scrub: 0.5, invalidateOnRefresh: true },
-          });
-          if (mobile) once.push([tl, s]);
-          return tl;
-        };
+        const qs = (...ids: string[]) => ids.map(q).filter((el): el is Element => !!el);
+        const figure = section.querySelector<HTMLElement>("[data-chart]")!;
+        const layerA = figure.querySelector("[data-layer='a']");
 
-        // ---------- A: eixos, curvas desenhadas, área da distância ----------
+        // estado inicial: A visível e vazio; B todo escondido
+        gsap.set(layerA, { visibility: "visible" });
+        gsap.set(
+          qs("ga-eixos", "ga-rotulos-eixos", "ga-rotulos", "ga-area-distancia", "ga-area-brilho", "ga-rotulo-distancia", "ga-nota"),
+          { opacity: 0 },
+        );
         prepDraw(q("ga-curva-negocio"));
         prepDraw(q("ga-curva-marca"));
-        scrubbed("a")
-          .fromTo([q("ga-eixos"), q("ga-rotulos-eixos")], { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0)
-          .to([q("ga-curva-negocio"), q("ga-curva-marca")], { strokeDashoffset: 0, duration: 1.5 }, 0.2)
-          .fromTo(q("ga-rotulos"), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.4)
-          .fromTo([q("ga-area-distancia"), q("ga-area-brilho")], { opacity: 0 }, { opacity: 1, duration: 0.7 }, 1.4)
-          .fromTo([q("ga-rotulo-distancia"), q("ga-nota")], { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.9);
-
-        // ---------- B: parte do estado final de A ----------
+        gsap.set(
+          qs(
+            "gb-eixos",
+            "gb-rotulos-eixos",
+            "gb-area-distancia",
+            "gb-curva-negocio",
+            "gb-curva-marca-antes",
+            "gb-curva-marca-fantasma",
+            "gb-marco-direcao",
+            "gb-rotulos",
+            "gb-nota",
+          ),
+          { opacity: 0 },
+        );
         prepDraw(q("gb-curva-marca-depois"));
-        scrubbed("b")
-          .fromTo(q("gb-marco-direcao"), { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0)
-          .fromTo(q("gb-curva-marca-fantasma"), { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.3)
-          .to(q("gb-curva-marca-depois"), { strokeDashoffset: 0, duration: 1.4 }, 0.6)
-          .to(q("gb-area-distancia"), { opacity: 0, duration: 1.4 }, 0.6)
-          .fromTo(q("gb-rotulos"), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.8);
 
-        // ---------- C: pontos se alinham no eixo comum ----------
-        const tlC = scrubbed("c");
-        charts.cStart.forEach((p, i) => {
-          const g = q(p.id);
-          if (!g) return;
-          const at = i * 0.3;
-          tlC
-            .fromTo(g, { x: p.dx, y: p.dy }, { x: 0, y: 0, duration: 0.9 }, at)
-            .fromTo(
-              g.querySelectorAll("line, polyline"),
-              { rotation: p.angle, svgOrigin: `${p.cx} ${p.cy}` },
-              { rotation: 0, svgOrigin: `${p.cx} ${p.cy}`, duration: 0.9 },
-              at,
-            );
-        });
-        const axis = [q("gc-eixo-comum"), q("gc-eixo-comum")?.nextElementSibling ?? null].filter(Boolean);
-        tlC.fromTo(axis, { opacity: 0 }, { opacity: 1, duration: 0.5 }, Math.max(tlC.duration() - 0.3, 0));
+        const tl = gsap
+          .timeline({ paused: true })
+          // A: eixos, curvas, rótulos e a área da distância acendendo
+          .to(qs("ga-eixos", "ga-rotulos-eixos"), { opacity: 1, duration: 0.4, ease: "power1.out" }, 0)
+          .to(qs("ga-curva-negocio", "ga-curva-marca"), { strokeDashoffset: 0, duration: 1, ease: "power1.inOut" }, 0.1)
+          .to(qs("ga-rotulos"), { opacity: 1, duration: 0.3 }, 0.85)
+          .to(qs("ga-area-distancia", "ga-area-brilho"), { opacity: 1, duration: 0.4, ease: "power1.out" }, 0.9)
+          .to(qs("ga-rotulo-distancia", "ga-nota"), { opacity: 1, duration: 0.3 }, 1.05)
+          // B: marco da direção de marca; a curva da marca troca para a de B
+          // (o trecho até o marco é idêntico) e o resto vira o fantasma
+          .to(qs("gb-marco-direcao"), { opacity: 1, duration: 0.3 }, 1.35)
+          .set(qs("gb-curva-marca-antes"), { opacity: 1 }, 1.45)
+          .to(qs("ga-curva-marca"), { opacity: 0, duration: 0.3 }, 1.45)
+          .to(qs("gb-curva-marca-fantasma"), { opacity: 1, duration: 0.3 }, 1.45)
+          .to(qs("ga-rotulos"), { opacity: 0, duration: 0.3 }, 1.45)
+          .to(qs("gb-rotulos"), { opacity: 1, duration: 0.3 }, 1.6)
+          // a marca acelera e alcança o negócio; a distância se apaga
+          .to(q("gb-curva-marca-depois"), { strokeDashoffset: 0, duration: 0.85, ease: "power2.in" }, 1.55)
+          .to(qs("ga-area-distancia", "ga-area-brilho", "ga-rotulo-distancia"), { opacity: 0, duration: 0.8 }, 1.6);
 
-        // ---------- frases: decodificação ao entrar na tela, uma vez ----------
-        const cleanups: (() => void)[] = [];
-        once.forEach(([tl, s]) => cleanups.push(playOnce(tl, fig(s)!, { start: "top 75%", duration: 2.2, ease: "power1.inOut" })));
+        const io = new IntersectionObserver(
+          ([e]) => {
+            if (!e.isIntersecting) return;
+            io.disconnect();
+            tl.play();
+          },
+          { threshold: 0.35 },
+        );
+        io.observe(figure);
+
+        // título: decodificação ao entrar na tela, uma vez
+        const cleanups: (() => void)[] = [() => io.disconnect(), () => tl.kill()];
         section.querySelectorAll<HTMLElement>("[data-decode]").forEach((phrase) => {
           hideLetters(phrase);
           cleanups.push(
@@ -145,46 +134,46 @@ export default function Distance({ copy, charts }: { copy: DistanceCopy; charts:
     { scope: root },
   );
 
-  const svgs = [charts.a, charts.b, charts.c];
-
   return (
     <section
       ref={root}
       id="distancia"
       data-theme="gradient"
       aria-labelledby="distancia-title"
-      className="relative z-10 overflow-x-clip"
+      className="relative z-10 flex min-h-screen items-center overflow-x-clip"
     >
       <FlowField stagesSelector="[data-step]" stages={FLOW_STAGES} dimSelector="[data-step] h3, [data-chart]" />
-      <div className="m-sec relative z-10 mx-auto w-full max-w-[1600px] px-6 pb-[clamp(6rem,16lvh,12rem)] pt-[clamp(6rem,16lvh,12rem)] md:px-12">
+      <div className="m-sec relative z-10 mx-auto w-full max-w-[1600px] px-6 py-[clamp(5rem,12lvh,9rem)] md:px-12">
         <h2 id="distancia-title" className="font-mono text-[11px] font-normal uppercase tracking-[0.28em] text-silver m-center">
           {copy.eyebrow}
         </h2>
 
-        <div className="m-g16 mt-12 grid gap-[clamp(6rem,22lvh,14rem)] md:mt-16">
-          {copy.charts.map((chart, i) => {
-            const step = STEPS[i];
-            return (
-              <div key={step} data-step={step} className="grid items-center gap-8 md:grid-cols-12 md:gap-10">
-                {/* aria-label: a frase inteira para leitores de tela; translate="no":
-                    letras em <span> isolados viram lixo no tradutor automático */}
-                <h3
-                  aria-label={chart.text}
-                  translate="no"
-                  data-decode
-                  className="text-[clamp(1.7rem,3.4vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.05em] m-center md:col-span-5"
-                >
-                  <DecodeLetters text={chart.text} highlight={chart.highlight} />
-                </h3>
-                <figure
-                  data-chart={step}
-                  className="w-full md:col-span-7 [&>svg]:max-h-[70svh]"
-                  // SVG do dono, lido do disco no build (conteúdo próprio, não de usuário)
-                  dangerouslySetInnerHTML={{ __html: svgs[i] }}
-                />
-              </div>
-            );
-          })}
+        <div data-step="a" className="m-g16 mt-10 grid items-center gap-10 md:mt-12 md:grid-cols-12">
+          <div className="md:col-span-5">
+            {/* aria-label: a frase inteira para leitores de tela; translate="no":
+                letras em <span> isolados viram lixo no tradutor automático */}
+            <h3
+              aria-label={title.text}
+              translate="no"
+              data-decode
+              className="text-[clamp(1.7rem,3.4vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.05em] m-center"
+            >
+              <DecodeLetters text={title.text} highlight={title.highlight} />
+            </h3>
+            <div className="m-g20 mt-8 space-y-4">
+              {rest.map((p) => (
+                <p key={p.text} className="m-center-p max-w-md text-base leading-relaxed text-silver md:text-lg">
+                  {p.text}
+                </p>
+              ))}
+            </div>
+          </div>
+          {/* SVGs do dono, lidos do disco no build (conteúdo próprio, não de usuário).
+              A fica invisível sem JS / reduced motion: o estado final é o de B. */}
+          <figure data-chart className="m-g40 relative w-full md:col-span-7 [&_#gb-area-distancia]:opacity-0 [&_svg]:max-h-[70svh]">
+            <div data-layer="a" aria-hidden="true" className="invisible" dangerouslySetInnerHTML={{ __html: charts.a }} />
+            <div data-layer="b" className="absolute inset-0" dangerouslySetInnerHTML={{ __html: charts.b }} />
+          </figure>
         </div>
       </div>
     </section>

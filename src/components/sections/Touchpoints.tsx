@@ -5,17 +5,17 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import SprayTitle from "@/components/SprayTitle";
-import { isMobileUI } from "@/lib/mobile";
-import { playOnce } from "@/lib/reveal";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export type TouchpointsCopy = { eyebrow: string; title: string; items: string[] };
 
 /**
- * "Onde o trabalho aparece" — lista grande. Cada item sobe de dentro de uma
- * máscara quando entra na tela (scrub); no hover, o item avança e os demais
- * recuam em contraste. O título entra "pintado com spray" (SprayTitle).
+ * "Onde o trabalho aparece", com no máximo cerca de uma tela: título à
+ * esquerda e os 7 itens à direita, em duas colunas (uma no celular), cada um
+ * com número mono e linha fina embaixo. A lista entra inteira, com fade e uma
+ * leve subida, quando chega na tela (uma vez); no hover, o item avança e os
+ * demais recuam em contraste. O título entra "pintado com spray" (SprayTitle).
  * Sem JS / reduced motion: título e lista estáticos e completos.
  */
 export default function Touchpoints({ copy }: { copy: TouchpointsCopy }) {
@@ -25,22 +25,18 @@ export default function Touchpoints({ copy }: { copy: TouchpointsCopy }) {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // celular (modo curado): sem scrub; cada linha sobe pela máscara uma vez ao aparecer
-        const mobile = isMobileUI();
-        const stops: (() => void)[] = [];
-        gsap.utils.toArray<HTMLElement>("[data-tp-line]").forEach((line) => {
-          const tw = gsap.fromTo(
-            line,
-            { yPercent: 110 },
-            {
-              yPercent: 0,
-              ease: "none",
-              scrollTrigger: mobile ? undefined : { trigger: line.parentElement, start: "top 92%", end: "top 70%", scrub: 0.6 },
-            },
-          );
-          if (mobile) stops.push(playOnce(tw, line.parentElement!, { start: "top 90%", duration: 0.8, ease: "power3.out" }));
-        });
-        return () => stops.forEach((stop) => stop());
+        const list = root.current!.querySelector("ul")!;
+        gsap.set(list, { opacity: 0, y: 24 });
+        const io = new IntersectionObserver(
+          ([e]) => {
+            if (!e.isIntersecting) return;
+            io.disconnect();
+            gsap.to(list, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out", clearProps: "transform" });
+          },
+          { threshold: 0.2 },
+        );
+        io.observe(list);
+        return () => io.disconnect();
       });
       // toque (sem hover): o item que passa pelo meio da tela acende, como no
       // hover do desktop (avança e os demais recuam em contraste)
@@ -71,27 +67,26 @@ export default function Touchpoints({ copy }: { copy: TouchpointsCopy }) {
   );
 
   return (
-    <section ref={root} id="onde-aparece" data-theme="dark" aria-labelledby="onde-aparece-title" className="relative z-10 min-h-svh">
-      <div className="m-sec mx-auto w-full max-w-[1600px] px-6 py-[clamp(6rem,16lvh,12rem)] md:px-12">
-        <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-silver m-center">{copy.eyebrow}</p>
-        <SprayTitle
-          id="onde-aparece-title"
-          wrapClassName="m-g16 mt-6 max-w-4xl"
-          className="m-center text-[clamp(2.3rem,5vw,5.5rem)] font-semibold leading-[0.98] tracking-[-0.055em]"
-        >
-          {copy.title}
-        </SprayTitle>
+    <section ref={root} id="onde-aparece" data-theme="dark" aria-labelledby="onde-aparece-title" className="relative z-10">
+      <div className="m-sec mx-auto grid w-full max-w-[1600px] gap-12 px-6 py-[clamp(5rem,12lvh,9rem)] md:grid-cols-12 md:items-start md:gap-10 md:px-12">
+        <div className="min-w-0 md:col-span-4">
+          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-silver m-center">{copy.eyebrow}</p>
+          <SprayTitle
+            id="onde-aparece-title"
+            wrapClassName="m-g16 mt-6 max-w-md"
+            className="m-center text-[clamp(1.6rem,3vw,3.3rem)] font-semibold leading-[1] tracking-[-0.05em]"
+          >
+            {copy.title}
+          </SprayTitle>
+        </div>
 
-        <ul className="group/list m-g40 mt-16 border-t border-line md:mt-24">
+        <ul className="group/list m-g40 gap-x-10 md:col-span-8 md:columns-2">
           {copy.items.map((item, i) => (
-            <li key={item} data-tp-item className="group/item border-b border-line">
-              <div className="grid grid-cols-[2.5rem_1fr] items-baseline gap-4 py-5 md:grid-cols-[4rem_1fr] md:py-7">
-                <span className="font-mono text-xs text-silver">{String(i + 1).padStart(2, "0")}</span>
-                <span className="block overflow-hidden pb-[0.1em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/item:translate-x-3 group-data-[active]/item:translate-x-3">
-                  <span
-                    data-tp-line
-                    className="block text-[clamp(1.9rem,5.2vw,5.5rem)] font-semibold leading-[1] tracking-[-0.055em] transition-colors duration-500 group-hover/list:text-silver group-hover/item:!text-foreground group-data-[active]/list:text-silver group-data-[active]/item:!text-foreground"
-                  >
+            <li key={item} data-tp-item className="group/item break-inside-avoid border-b border-line">
+              <div className="grid grid-cols-[2.25rem_1fr] items-baseline gap-3 py-4 md:py-5">
+                <span className="font-mono text-[11px] text-silver">{String(i + 1).padStart(2, "0")}</span>
+                <span className="block transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/item:translate-x-2 group-data-[active]/item:translate-x-2">
+                  <span className="block text-[18px] font-semibold leading-[1.2] tracking-[-0.03em] transition-colors duration-500 group-hover/list:text-silver group-hover/item:!text-foreground group-data-[active]/list:text-silver group-data-[active]/item:!text-foreground md:text-[clamp(1.375rem,1.7vw,1.625rem)]">
                     {item}
                   </span>
                 </span>
