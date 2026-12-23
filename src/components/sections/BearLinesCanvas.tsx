@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useTier } from "@/lib/quality";
+import { createBearTexture } from "./bearTexture";
 
 /** Mapa de luminância (240 × 360, tons de cinza) e foto colorida do urso. */
 const LUM_SRC = "/natureza/urso-perfil-lum.png";
@@ -116,6 +117,9 @@ function sample(lum: Lum, u: number, v: number) {
  * Níveis (lib/quality.ts): high 190 × 200 e medium 140 × 150, animados; low
  * 110 × 120, um único desenho estático. prefers-reduced-motion: desenho
  * completo estático (sem onda, entrada nem oscilação).
+ * O mesmo laço desenha o fundo em movimento da seção (bearTexture.ts, no
+ * canvas [data-bear-bg]) e liga data-bear-live na seção enquanto ela está na
+ * tela (a grade de pontos do fundo só desliza assim; ver globals.css).
  */
 export default function BearLinesCanvas({ label }: { label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -131,6 +135,9 @@ export default function BearLinesCanvas({ label }: { label: string }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const animated = level !== "low" && !reduced;
     const { rows, cols } = GRID[level];
+    const bgCanvas = section.querySelector<HTMLCanvasElement>("canvas[data-bear-bg]");
+    const texture = bgCanvas && section instanceof HTMLElement ? createBearTexture(bgCanvas, section, level, reduced) : null;
+    section.toggleAttribute("data-bear-static", !animated);
 
     let assets: Assets | null = null;
     let W = 0;
@@ -272,23 +279,29 @@ export default function BearLinesCanvas({ label }: { label: string }) {
         drawBars(0, 1, false);
         return;
       }
+      if (!entered) return; // a entrada só começa com a seção 25% na tela
       if (enterAt < 0) enterAt = clock;
       const p = clamp01((clock - enterAt) / ENTER_S);
       drawLines(clock, p, true);
       drawBars(clock, clamp01((p - BARS_FROM) / 0.35), true);
     };
 
-    const shouldRun = () => animated && entered && visible && !hidden && ready() && !disposed;
+    const bearRuns = () => animated && entered && ready();
+    const shouldRun = () => visible && !hidden && !disposed && (bearRuns() || !!texture?.animated);
     const frame = (now: number) => {
       raf = 0;
       if (!shouldRun()) return;
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
-      clock += dt;
-      pointer.s += ((pointer.on ? 1 : 0) - pointer.s) * Math.min(1, dt * 8);
-      render();
+      if (bearRuns()) {
+        clock += dt;
+        pointer.s += ((pointer.on ? 1 : 0) - pointer.s) * Math.min(1, dt * 8);
+        render();
+      }
+      texture?.frame(dt);
       raf = requestAnimationFrame(frame);
     };
+    const syncLive = () => section.toggleAttribute("data-bear-live", visible && !hidden);
     const start = () => {
       if (raf || !shouldRun()) return;
       last = 0;
@@ -314,6 +327,8 @@ export default function BearLinesCanvas({ label }: { label: string }) {
     };
     const ro = new ResizeObserver(resize);
     ro.observe(box);
+    const bgRo = texture ? new ResizeObserver(() => texture.resize()) : null;
+    bgRo?.observe(section);
 
     // imagens só com a seção perto da tela
     const nearIo = new IntersectionObserver(
@@ -338,6 +353,7 @@ export default function BearLinesCanvas({ label }: { label: string }) {
       ([e]) => {
         visible = e.isIntersecting;
         if (e.intersectionRatio >= 0.25) entered = true;
+        syncLive();
         if (visible) start();
         else stop();
       },
@@ -347,6 +363,7 @@ export default function BearLinesCanvas({ label }: { label: string }) {
 
     const onVisibility = () => {
       hidden = document.hidden;
+      syncLive();
       if (hidden) stop();
       else start();
     };
@@ -369,6 +386,10 @@ export default function BearLinesCanvas({ label }: { label: string }) {
       disposed = true;
       stop();
       ro.disconnect();
+      bgRo?.disconnect();
+      texture?.dispose();
+      section.removeAttribute("data-bear-live");
+      section.removeAttribute("data-bear-static");
       nearIo.disconnect();
       viewIo.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);

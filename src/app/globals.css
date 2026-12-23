@@ -447,6 +447,51 @@ html.custom-cursor * {
   }
 }
 
+/* Urso em linhas: fundo da seção inteira (BearLines). A grade de pontos
+   desliza na diagonal (~40 s por ciclo) só com a seção na tela
+   (data-bear-live); parada no nível baixo (data-bear-static) e com reduced
+   motion. O deslize é um transform numa camada maior que a seção (mesmo
+   efeito de mover o background-position, sem repintar a seção a cada quadro).
+   Máscara: fade em cima e embaixo e área mais apagada (~40%) atrás do texto. */
+.bear-bg {
+  --bear-edges: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  --bear-text: radial-gradient(ellipse 40% 44% at 24% 50%, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.4) 40%, #000 100%);
+  -webkit-mask-image: var(--bear-edges), var(--bear-text);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--bear-edges), var(--bear-text);
+  mask-composite: intersect;
+}
+@media (max-width: 1023.98px) {
+  .bear-bg {
+    --bear-text: radial-gradient(ellipse 75% 24% at 50% 22%, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.4) 40%, #000 100%);
+  }
+}
+.bear-bg-grid {
+  position: absolute;
+  inset: -90px;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.5px);
+  background-size: 9px 9px;
+  animation: bearGrid 40s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+[data-bear-live] .bear-bg-grid {
+  animation-play-state: running;
+}
+[data-bear-static] .bear-bg-grid {
+  animation: none;
+}
+@keyframes bearGrid {
+  to {
+    transform: translate3d(90px, 90px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bear-bg-grid {
+    animation: none;
+  }
+}
+
 /* Perguntas frequentes: pasta de vidro prateado com arquivos (FaqFolder).
    Celular e tablet: palco menor, centralizado acima da lista.
    Reduced motion: sem flutuação, sem raios girando e sem transições. */

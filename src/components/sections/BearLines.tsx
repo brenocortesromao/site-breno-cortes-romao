@@ -12,6 +12,10 @@ const RATIO = "1717 / 2576";
  * barras que mostram a foto em cor natural. Empilhados no celular.
  * Tema "dark", como a Tecnologia: a troca para o "gradient" de A distância
  * continua sendo a do ThemeScroll.
+ * Fundo (atrás de tudo): a grade de pontos deslizando na diagonal e linhas
+ * finas ondulando como vento em pelo (canvas [data-bear-bg], desenhado no
+ * mesmo laço do urso; ver bearTexture.ts), com fade em cima e embaixo e mais
+ * apagado atrás do texto (.bear-bg em globals.css).
  */
 export default async function BearLines() {
   const t = await getTranslations("bearLines");
@@ -19,7 +23,11 @@ export default async function BearLines() {
 
   return (
     <section id="natureza" data-theme="dark" aria-labelledby="natureza-title" className="relative z-10">
-      <div className="m-sec mx-auto w-full max-w-[1600px] px-6 py-[clamp(6rem,16lvh,12rem)] md:px-12">
+      <div aria-hidden="true" className="bear-bg pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div className="bear-bg-grid" />
+        <canvas data-bear-bg className="absolute inset-0 block h-full w-full" />
+      </div>
+      <div className="m-sec relative z-[1] mx-auto w-full max-w-[1600px] px-6 py-[clamp(6rem,16lvh,12rem)] md:px-12">
         <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.05fr]">
           <div className="min-w-0">
             <BlurRevealTitle
@@ -37,14 +45,7 @@ export default async function BearLines() {
               <div className="flex justify-between gap-4 pb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-silver">
                 <span className="italic normal-case tracking-[0.08em]">{t("species")}</span>
               </div>
-              <div
-                className="relative w-full"
-                style={{
-                  aspectRatio: RATIO,
-                  backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1.5px)",
-                  backgroundSize: "9px 9px",
-                }}
-              >
+              <div className="relative w-full" style={{ aspectRatio: RATIO }}>
                 <BearLinesCanvas label={t("canvasLabel")} />
               </div>
               <figcaption className="flex justify-between gap-4 pt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-silver">
