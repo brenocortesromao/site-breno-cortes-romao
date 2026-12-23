@@ -3,21 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import BlurRevealTitle from "@/components/BlurRevealTitle";
 import GraphicLayer from "@/components/graphics/GraphicLayer";
 import LiquidDrop from "@/components/graphics/LiquidDrop";
 import ResilientBoundary from "@/components/ResilientBoundary";
 import { presetFor, useSceneTier, useWebglSlot } from "@/lib/quality";
 import { webglSupport } from "@/lib/webgl";
+import MethodOpening, { type MethodOpeningCopy } from "./MethodOpening";
 
 gsap.registerPlugin(useGSAP);
 
 export type ProcessCopy = {
+  /** Abertura acima das etapas (títulos, rótulos e frases; ver MethodOpening). */
+  opening: MethodOpeningCopy;
   eyebrow: string;
-  title: string;
   /** title: nome da etapa; text: frase curta. */
   steps: { title: string; text: string }[];
-  note: string;
 };
 
 /** Etapa final da gota: o anel (ver LiquidDrop). */
@@ -26,9 +26,10 @@ const RING_STAGE = 5;
 const LINE_S = 1.8;
 
 /**
- * "Como funciona": seção PRETA com grade técnica (linhas finas claras, baixa
- * opacidade), com cerca de uma tela de altura. Título compacto, nota curta e,
- * à direita do título, a gota de metal líquido (LiquidDrop).
+ * "Como funciona": seção PRETA. Começa com a abertura (MethodOpening: imagem
+ * dividida, infinito e os títulos da seção); depois, sobre a grade técnica
+ * (linhas finas claras, baixa opacidade), o rótulo "Como funciona" e, à
+ * direita dele, a gota de metal líquido (LiquidDrop).
  * As 5 etapas ficam numa linha (grade de 5 colunas no desktop), ligadas por
  * uma linha fina que se desenha da esquerda para a direita quando a seção
  * entra na tela (IntersectionObserver, uma vez); cada etapa acende quando a
@@ -106,17 +107,13 @@ export default function Process({ copy }: { copy: ProcessCopy }) {
       aria-labelledby="como-funciona-title"
       className="relative z-10 overflow-clip"
     >
+      <MethodOpening copy={copy.opening} />
+      <div className="relative">
       <GraphicLayer variant="grid" />
       <div className="m-sec relative mx-auto w-full max-w-[1600px] px-6 py-[clamp(5rem,12lvh,9rem)] md:px-12">
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between md:gap-12">
           <div className="min-w-0">
             <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-silver m-center">{copy.eyebrow}</p>
-            <BlurRevealTitle
-              id="como-funciona-title"
-              className="m-center m-g16 mt-5 text-[clamp(1.6rem,2.3vw,2.5rem)] font-semibold leading-[1.05] tracking-[-0.045em]"
-              text={copy.title}
-            />
-            <p className="m-center-p m-g20 mt-5 max-w-2xl text-sm leading-relaxed text-silver md:text-[15px]">{copy.note}</p>
           </div>
           {/* gota de metal líquido; o espaço fica reservado mesmo sem o canvas montado */}
           <div className="mx-auto aspect-square w-32 shrink-0 md:mx-0 md:w-[min(26svh,13rem)]">
@@ -168,6 +165,7 @@ export default function Process({ copy }: { copy: ProcessCopy }) {
             </li>
           ))}
         </ol>
+      </div>
       </div>
     </section>
   );

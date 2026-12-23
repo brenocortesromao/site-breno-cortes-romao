@@ -233,6 +233,28 @@
     ]
   },
   "process": {
+    "opening": {
+      "titleTop": "A method of my own.",
+      "titleBottom": "Built for those with no time to lose.",
+      "pill": "method",
+      "ai": "AI is a tool. In the right hands, the result is different.",
+      "left": {
+        "label": "LISTEN",
+        "items": [
+          "conversation",
+          "diagnosis"
+        ]
+      },
+      "right": {
+        "label": "ACTION",
+        "items": [
+          "plan",
+          "direction"
+        ]
+      },
+      "note": "Five steps that repeat every month. You don't need to prepare anything.",
+      "cycle": "cycle"
+    },
     "eyebrow": "How it works",
     "title": "A method of my own. Made for those who have no time to waste.",
     "note": "You don't need to prepare anything. The proposal makes clear what I produce, what I direct and what stays with your team.",

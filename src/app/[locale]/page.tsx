@@ -175,10 +175,9 @@ export default async function Home() {
         <Suspense>
           <Process
             copy={{
+              opening: t.raw("process.opening") as ProcessCopy["opening"],
               eyebrow: t("process.eyebrow"),
-              title: t("process.title"),
               steps: t.raw("process.steps") as ProcessCopy["steps"],
-              note: t("process.note"),
             }}
           />
         </Suspense>

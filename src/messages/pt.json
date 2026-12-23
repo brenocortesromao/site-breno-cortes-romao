@@ -233,6 +233,28 @@
     ]
   },
   "process": {
+    "opening": {
+      "titleTop": "Um método próprio.",
+      "titleBottom": "Feito para quem não tem tempo a perder.",
+      "pill": "método",
+      "ai": "IA é ferramenta. Nas mãos certas, o resultado é outro.",
+      "left": {
+        "label": "ESCUTA",
+        "items": [
+          "conversa",
+          "diagnóstico"
+        ]
+      },
+      "right": {
+        "label": "AÇÃO",
+        "items": [
+          "plano",
+          "direção"
+        ]
+      },
+      "note": "Cinco etapas que se repetem todo mês. Você não precisa preparar nada.",
+      "cycle": "ciclo"
+    },
     "eyebrow": "Como funciona",
     "title": "Um método próprio. Feito para quem não tem tempo a perder.",
     "note": "Você não precisa preparar nada. Na proposta fica claro o que eu produzo, o que eu dirijo e o que fica com a sua equipe.",

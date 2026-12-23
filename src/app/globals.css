@@ -447,6 +447,277 @@ html.custom-cursor * {
   }
 }
 
+/* Como funciona: abertura com imagem dividida e infinito (MethodOpening).
+   --infh: altura do infinito (78% do bloco, até 720 px); os anéis ficam nos
+   centros dos laços (±27,1% dessa altura) e medem 47,8% dela.
+   Celular: proporção 9/15, infinito menor, rótulos menores e sem o texto
+   pequeno de baixo (a frase do canto de cima fica). --mo-t: topo dos itens
+   de cima, abaixo do cabeçalho fixo. .mo-lite (nível baixo):
+   anéis sem backdrop-filter, só a borda translúcida. */
+.mo {
+  position: relative;
+  height: min(108vh, 1000px);
+  min-height: 680px;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  --infh: min(78cqh, 720px);
+  --mo-x: max(20px, 6vw);
+  --mo-t: clamp(96px, 12vh, 128px);
+  color: #f1f1f3;
+}
+.mo-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+}
+.mo-top {
+  top: 0;
+  height: 50%;
+}
+.mo-bot {
+  bottom: 0;
+  height: 50%;
+}
+.mo-img {
+  position: absolute;
+  inset: -12% 0;
+  will-change: transform;
+}
+.mo-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mo-top .mo-img img {
+  object-position: 50% 62%;
+  filter: saturate(1.1) brightness(0.9);
+}
+.mo-bot .mo-img img {
+  object-position: 50% 55%;
+  filter: grayscale(1) contrast(1.15) brightness(0.72);
+}
+.mo-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 5, 5, 0.95) 0%, rgba(5, 5, 5, 0.2) 30%, rgba(5, 5, 5, 0) 70%, rgba(5, 5, 5, 0.35));
+}
+.mo-bot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(5, 5, 5, 0.95) 0%, rgba(5, 5, 5, 0.15) 35%, rgba(5, 5, 5, 0.3));
+}
+.mo-seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.mo-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: calc(var(--infh) * 0.478);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  -webkit-backdrop-filter: blur(7px) brightness(1.25) saturate(1.3);
+  backdrop-filter: blur(7px) brightness(1.25) saturate(1.3);
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 53%, #000 70%, transparent 71%);
+  mask: radial-gradient(circle, transparent 52%, #000 53%, #000 70%, transparent 71%);
+  background: radial-gradient(circle, transparent 52%, rgba(255, 255, 255, 0.14) 56%, rgba(255, 255, 255, 0.04) 64%, rgba(255, 255, 255, 0.18) 70%, transparent 71%);
+  will-change: transform;
+}
+.mo-ring.r1 {
+  top: calc(50% - var(--infh) * 0.27125);
+}
+.mo-ring.r2 {
+  top: calc(50% + var(--infh) * 0.27125);
+}
+.mo-lite .mo-ring {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: radial-gradient(circle, transparent 52%, rgba(255, 255, 255, 0.22) 56%, rgba(255, 255, 255, 0.06) 64%, rgba(255, 255, 255, 0.26) 70%, transparent 71%);
+}
+.mo-inf {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  height: var(--infh);
+  aspect-ratio: 1 / 2;
+  translate: -50% -50%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.4));
+}
+.mo-h {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  font-size: clamp(36px, 4.6vw, 66px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.mo-tl {
+  left: var(--mo-x);
+  top: var(--mo-t);
+  max-width: 9.5ch;
+}
+.mo-br {
+  right: var(--mo-x);
+  bottom: clamp(56px, 11vh, 110px);
+  max-width: 11ch;
+  text-align: right;
+}
+.mo-tag {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mo-tag i {
+  display: block;
+  width: clamp(60px, 12vw, 170px);
+  height: 1px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.mo-tag b {
+  padding: 5px 26px;
+  border-radius: 999px;
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 500;
+}
+.mo-tr {
+  right: var(--mo-x);
+  top: calc(var(--mo-t) + 10px);
+}
+.mo-tr b {
+  background: #eceae5;
+  color: #111;
+}
+.mo-bl {
+  left: var(--mo-x);
+  bottom: clamp(66px, 12.6vh, 124px);
+  flex-direction: row-reverse;
+}
+.mo-bl b {
+  border: 1.5px solid #fff;
+  color: #fff;
+}
+.mo-small {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+}
+.mo-str {
+  right: var(--mo-x);
+  top: calc(var(--mo-t) + 56px);
+  max-width: 22ch;
+  text-align: right;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #d6d7db;
+}
+.mo-sbl {
+  left: var(--mo-x);
+  bottom: calc(clamp(66px, 12.6vh, 124px) + 48px);
+  max-width: 22ch;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #c9cacf;
+}
+.mo-side {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mo-v {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  padding-right: 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.mo-l {
+  font-size: clamp(16px, 1.5vw, 21px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.mo-sl {
+  left: max(16px, 4vw);
+}
+.mo-sr {
+  right: max(16px, 4vw);
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.mo-sr .mo-v {
+  rotate: 0deg;
+  padding: 0 0 0 10px;
+  border-right: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.7);
+}
+@media (max-width: 767.98px) {
+  .mo {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 9 / 15;
+    --infh: min(56cqh, 720px);
+    --mo-t: 76px;
+  }
+  .mo-h {
+    font-size: 32px;
+  }
+  .mo-br {
+    bottom: 32px;
+  }
+  .mo-bl {
+    bottom: 40px;
+  }
+  .mo-tr {
+    top: calc(var(--mo-t) + 6px);
+    gap: 10px;
+  }
+  .mo-tag i {
+    width: 36px;
+  }
+  .mo-tag b {
+    padding: 4px 16px;
+    font-size: 13px;
+  }
+  .mo-str {
+    top: calc(var(--mo-t) + 48px);
+    max-width: 16ch;
+    font-size: 13px;
+  }
+  .mo-sbl {
+    display: none;
+  }
+  .mo-v {
+    font-size: 10px;
+  }
+  .mo-l {
+    font-size: 14px;
+  }
+}
+
 /* Urso em linhas: fundo da seção inteira (BearLines). A grade de pontos
    desliza na diagonal (~40 s por ciclo) só com a seção na tela
    (data-bear-live); parada no nível baixo (data-bear-static) e com reduced
