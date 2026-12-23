@@ -282,6 +282,17 @@
       "Directing designers and suppliers"
     ]
   },
+  "bearLines": {
+    "eyebrow": "Nº 03 · Nature",
+    "title": "Strength isn't improvised.",
+    "titleMuted": "It's built, every day.",
+    "text": "What looks like instinct is structure. In nature and in brands, what impresses from afar was made of many lines, one by one.",
+    "pill": "instinct",
+    "canvasLabel": "Bear profile drawn with lines and green bars that reveal the color photo",
+    "species": "Ursus arctos",
+    "number": "Nº 03 · 2026",
+    "lines": "Lines 190"
+  },
   "technology": {
     "eyebrow": "Creative Technologist",
     "title": "From concept to code.",
@@ -537,7 +548,8 @@
     "credits3d": "3D credits",
     "bearCredit": "Bear: <model>\"Realistic Grizzly Bear\"</model>, 3Dima, <license>CC BY 4.0</license>",
     "sharkCredit": "Shark: <model>\"Realistic Shark\"</model>, MotionStreamStudios, <license>CC BY 4.0</license>",
-    "turtleCredit": "Turtle: <model>\"Sea Turtle\"</model>, Eloi, <license>CC BY 4.0</license>"
+    "turtleCredit": "Turtle: <model>\"Sea Turtle\"</model>, Eloi, <license>CC BY 4.0</license>",
+    "bearPhotoCredit": "Bear photo: Thomas Bonometti (Unsplash)"
   },
   "berry": {
     "title": "Berry, the astronaut bear",

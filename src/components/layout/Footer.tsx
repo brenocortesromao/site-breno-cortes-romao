@@ -47,6 +47,7 @@ export default async function Footer() {
                 })}
               </span>
             ))}
+            <span className="block">{t("footer.bearPhotoCredit")}</span>
           </CreditsPopover>
         </span>
         <span>{t("footer.tagline")}</span>

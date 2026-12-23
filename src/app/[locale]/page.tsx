@@ -15,6 +15,7 @@ import Changes, { type ChangesCopy } from "@/components/sections/Changes";
 import Process, { type ProcessCopy } from "@/components/sections/Process";
 import Works from "@/components/sections/Works";
 import Technology from "@/components/sections/Technology";
+import BearLines from "@/components/sections/BearLines";
 import MountainBackdrop from "@/components/graphics/MountainBackdrop";
 import Touchpoints from "@/components/sections/Touchpoints";
 import About from "@/components/sections/About";
@@ -94,6 +95,11 @@ export default async function Home() {
             "gradient" de A distância é a do ThemeScroll, presa ao scroll */}
         <Suspense>
           <Technology />
+        </Suspense>
+
+        {/* Urso em linhas (escura), entre a Tecnologia e A distância */}
+        <Suspense>
+          <BearLines />
         </Suspense>
 
         <Suspense>

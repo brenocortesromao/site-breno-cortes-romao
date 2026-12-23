@@ -282,6 +282,17 @@
       "Direção de designers e fornecedores"
     ]
   },
+  "bearLines": {
+    "eyebrow": "Nº 03 · Natureza",
+    "title": "Força não se improvisa.",
+    "titleMuted": "Ela se constrói, todos os dias.",
+    "text": "O que parece instinto é estrutura. Na natureza e na marca, o que impressiona de longe foi feito de muitas linhas, uma por uma.",
+    "pill": "instinto",
+    "canvasLabel": "Perfil de urso desenhado com linhas e barras verdes que mostram a foto colorida",
+    "species": "Ursus arctos",
+    "number": "Nº 03 · 2026",
+    "lines": "Linhas 190"
+  },
   "technology": {
     "eyebrow": "Creative Technologist",
     "title": "Do conceito ao código.",
@@ -537,7 +548,8 @@
     "credits3d": "Créditos 3D",
     "bearCredit": "Urso: <model>\"Realistic Grizzly Bear\"</model>, 3Dima, <license>CC BY 4.0</license>",
     "sharkCredit": "Tubarão: <model>\"Realistic Shark\"</model>, MotionStreamStudios, <license>CC BY 4.0</license>",
-    "turtleCredit": "Tartaruga: <model>\"Sea Turtle\"</model>, Eloi, <license>CC BY 4.0</license>"
+    "turtleCredit": "Tartaruga: <model>\"Sea Turtle\"</model>, Eloi, <license>CC BY 4.0</license>",
+    "bearPhotoCredit": "Foto do urso: Thomas Bonometti (Unsplash)"
   },
   "berry": {
     "title": "Berry, o urso astronauta",
